@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026任务跟踪系统 (导入导出·目录选择)</title>
+    <style>
+        /* 样式与之前完全一致，未作改动，保证界面统一 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: url('https://images.unsplash.com/photo-1472289065668-ce650ac443d2?q=80&w=1920&auto=format') center center / cover no-repeat fixed;
+            background-color: #e8f4f8;
+            color: #2d3748;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.7);
+            z-index: -1;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            opacity: 0;
+            animation: fadeIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+        .delay-4 { animation-delay: 0.4s; }
+
+        /* 登录页面 */
+        .login-container {
+            max-width: 420px;
+            margin: 12vh auto;
+            padding: 2.5rem 2rem;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(200, 220, 255, 0.5);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(150, 180, 255, 0.15);
+        }
+
+        .login-container h2 {
+            text-align: center;
+            margin-bottom: 1.8rem;
+            font-weight: 500;
+            color: #2d3748;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            opacity: 0.9;
+            color: #2d3748;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(200, 220, 255, 0.6);
+            border-radius: 12px;
+            font-size: 1rem;
+            color: #2d3748;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            background: rgba(255, 255, 255, 0.8);
+            border-color: rgba(100, 150, 255, 0.8);
+        }
+
+        .form-group textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        button {
+            padding: 0.9rem 1.2rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: rgba(66, 153, 225, 0.8);
+            backdrop-filter: blur(10px);
+            color: white;
+        }
+        .btn-primary:hover {
+            background: rgba(66, 153, 225, 1);
+        }
+
+        .btn-success {
+            background: rgba(52, 199, 89, 0.8);
+            backdrop-filter: blur(10px);
+            color: white;
+        }
+        .btn-success:hover {
+            background: rgba(52, 199, 89, 1);
+        }
+
+        .btn-danger {
+            background: rgba(255, 59, 48, 0.8);
+            backdrop-filter: blur(10px);
+            color: white;
+        }
+        .btn-danger:hover {
+            background: rgba(255, 59, 48, 1);
+        }
+
+        .btn-secondary {
+            background: rgba(142, 142, 147, 0.8);
+            backdrop-filter: blur(10px);
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: rgba(142, 142, 147, 1);
+        }
+
+        .btn-sm {
+            padding: 0.5rem 0.9rem;
+            font-size: 0.85rem;
+        }
+
+        .error-message {
+            color: #ff3b30;
+            text-align: center;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        /* 主页面 */
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+            display: none;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(200, 220, 255, 0.5);
+            border-radius: 20px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 8px 24px rgba(150, 180, 255, 0.1);
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        header h1 {
+            color: #2d3748;
+        }
+
+        .lang-switch {
+            display: flex;
+            gap: 8px;
+        }
+        .lang-switch button {
+            padding: 0.4rem 1rem;
+            background: rgba(255,255,255,0.5);
+            border: 1px solid rgba(66,153,225,0.5);
+            color: #2d3748;
+        }
+        .lang-switch button.active {
+            background: rgba(66,153,225,0.8);
+            color: white;
+        }
+
+        .problem-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .problem-item {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(200, 220, 255, 0.5);
+            border-radius: 18px;
+            padding: 1.4rem 1.6rem;
+            transition: 0.3s;
+            box-shadow: 0 6px 18px rgba(150, 180, 255, 0.08);
+        }
+
+        .problem-item:hover {
+            background: rgba(255, 255, 255, 0.9);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(150, 180, 255, 0.12);
+        }
+
+        .problem-item.closed {
+            opacity: 0.85;
+            background: rgba(245, 245, 245, 0.9);
+            border-color: rgba(200, 200, 200, 0.5);
+        }
+        .problem-item.closed .problem-title {
+            color: #8e8e93;
+        }
+        .problem-item.closed .stage-text {
+            color: #a0a0a5;
+        }
+        .problem-item.closed .time-text,
+        .problem-item.closed .progress-text {
+            color: #9e9e9e;
+        }
+
+        .problem-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .problem-title {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #2d3748;
+        }
+
+        .problem-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .stage-text {
+            font-size: 0.9rem;
+            color: rgba(66, 153, 225, 1);
+            margin-top: 0.4rem;
+            font-weight: 500;
+        }
+
+        .time-text {
+            font-size: 0.85rem;
+            color: #718096;
+            margin-top: 0.2rem;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .progress-text {
+            font-size: 0.85rem;
+            color: #718096;
+            margin-top: 0.2rem;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(200, 220, 255, 0.4);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid rgba(200, 220, 255, 0.8);
+            border-radius: 22px;
+            width: 90%;
+            max-width: 620px;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(150, 180, 255, 0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.4rem;
+            border-bottom: 1px solid rgba(200, 220, 255, 0.5);
+            padding-bottom: 1rem;
+        }
+
+        .modal-header h2 {
+            color: #2d3748;
+        }
+
+        .close-btn {
+            width: 32px;
+            height: 32px;
+            background: rgba(255, 59, 48, 0.8);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.2s;
+            color: white;
+        }
+        .close-btn:hover {
+            background: rgba(255, 59, 48, 1);
+        }
+
+        .modal-footer {
+            margin-top: 1.6rem;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .history-item {
+            margin-bottom: 1.2rem;
+            padding-bottom: 1.2rem;
+            border-bottom: 1px solid rgba(200, 220, 255, 0.5);
+        }
+
+        .history-item.completed {
+            opacity: 0.7;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-time {
+            font-size: 0.8rem;
+            color: #718096;
+        }
+
+        .history-stage {
+            font-size: 0.9rem;
+            color: #4299e1;
+            font-weight: 500;
+            margin: 6px 0;
+        }
+
+        .history-content {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #2d3748;
+        }
+
+        .history-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 1.5rem;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(66, 153, 225, 0.5);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(200, 220, 255, 0.2);
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+                padding: 1.2rem 1.4rem;
+            }
+            .problem-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.8rem;
+            }
+            .time-text {
+                flex-direction: column;
+                gap: 0.2rem;
+            }
+            .action-buttons,
+            .problem-actions {
+                width: 100%;
+                flex-direction: column;
+            }
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="login-container fade-in delay-1" id="loginPage">
+    <h2 data-i18n="loginTitle">2026任务跟踪系统</h2>
+    <div class="form-group">
+        <label for="password" data-i18n="passwordLabel">请输入访问密码</label>
+        <input type="password" id="password" data-i18n-placeholder="passwordPlaceholder" placeholder="请输入密码">
+    </div>
+    <button class="btn-primary" onclick="checkPassword()" data-i18n="loginButton">登录</button>
+    <div class="error-message" id="errorMsg" data-i18n="loginErrorMsg">密码错误，请重试！</div>
+</div>
+
+<div class="main-container fade-in delay-2" id="mainPage">
+    <header class="fade-in delay-1">
+        <h1 data-i18n="mainTitle">2026任务列表</h1>
+        <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+            <div class="lang-switch">
+                <button class="lang-opt" data-lang="zh" onclick="switchLanguage('zh')">中文</button>
+                <button class="lang-opt" data-lang="ja" onclick="switchLanguage('ja')">日本語</button>
+            </div>
+            <!-- 导入导出按钮，使用自定义密码弹窗 (隐藏密码) 且导出支持目录选择 -->
+            <button class="btn-secondary btn-sm" onclick="exportDataWithAuth()" data-i18n="exportBtn">导出数据</button>
+            <button class="btn-secondary btn-sm" onclick="importDataWithAuth()" data-i18n="importBtn">导入数据</button>
+            <button class="add-task-btn btn-primary" onclick="openAddTaskModal()" data-i18n="addTaskButton">添加新任务</button>
+        </div>
+    </header>
+    <!-- 隐藏的文件输入，用于导入 -->
+    <input type="file" id="fileImport" accept=".json,application/json" style="display: none;" onchange="handleFileSelect(event)">
+    <div class="problem-list fade-in delay-2" id="problemList"></div>
+</div>
+
+<!-- 详情弹窗、添加任务、编辑任务等所有模态框与之前完全一致（略作精简但功能完整） -->
+<!-- 详情弹窗 -->
+<div class="modal" id="detailModal">
+    <div class="modal-content fade-in">
+        <div class="modal-header">
+            <h2 id="modalTitle">任务详情</h2>
+            <div class="close-btn" onclick="closeModal()">×</div>
+        </div>
+        <div id="modalContent"></div>
+        <div class="action-buttons">
+            <button class="btn-success btn-sm" onclick="completeCurrentStage()" data-i18n="completeStageBtn">完成当前阶段</button>
+            <button class="btn-primary btn-sm" onclick="openEditTaskModal()" data-i18n="editTaskBtn">编辑任务内容</button>
+        </div>
+    </div>
+</div>
+
+<!-- 添加任务 -->
+<div class="modal" id="addTaskModal">
+    <div class="modal-content fade-in">
+        <div class="modal-header">
+            <h2 data-i18n="addTaskTitle">添加新任务</h2>
+            <div class="close-btn" onclick="closeAddTaskModal()">×</div>
+        </div>
+        <div class="form-group">
+            <label for="newTaskTitle" data-i18n="taskTitleLabel">任务标题</label>
+            <input type="text" id="newTaskTitle" data-i18n-placeholder="taskTitlePlaceholder" placeholder="请输入任务标题">
+        </div>
+        <div class="form-group">
+            <label for="newTaskInitiator" data-i18n="initiatorLabel">发起者</label>
+            <input type="text" id="newTaskInitiator" data-i18n-placeholder="initiatorPlaceholder" placeholder="请输入任务发起者/项目名称">
+        </div>
+        <div class="form-group">
+            <label for="newTaskStage" data-i18n="currentStageLabel">当前处理阶段</label>
+            <input type="text" id="newTaskStage" data-i18n-placeholder="stagePlaceholder" placeholder="如：收到反馈、排查问题、修复测试">
+        </div>
+        <div class="form-group">
+            <label for="newTaskHistory" data-i18n="initialHistoryLabel">初始处理记录</label>
+            <textarea id="newTaskHistory" data-i18n-placeholder="initialHistoryPlaceholder" placeholder="请输入初始的处理记录内容"></textarea>
+        </div>
+        <div class="form-group">
+            <label for="addTaskPassword" data-i18n="managePasswordLabel">验证密码</label>
+            <input type="password" id="addTaskPassword" data-i18n-placeholder="managePasswordPlaceholder" placeholder="请输入管理密码确认添加">
+        </div>
+        <div class="modal-footer">
+            <button class="btn-danger" onclick="closeAddTaskModal()" data-i18n="cancelBtn">取消</button>
+            <button class="btn-primary" onclick="addNewTask()" data-i18n="confirmAddBtn">确认添加</button>
+        </div>
+    </div>
+</div>
+
+<!-- 编辑任务 -->
+<div class="modal" id="editTaskModal">
+    <div class="modal-content fade-in">
+        <div class="modal-header">
+            <h2 data-i18n="editTaskTitle">编辑任务内容</h2>
+            <div class="close-btn" onclick="closeEditTaskModal()">×</div>
+        </div>
+        <input type="hidden" id="editTaskId">
+        <input type="hidden" id="isEditClosedTask" value="false">
+        <div class="form-group">
+            <label for="editTaskTitle" data-i18n="taskTitleLabel">任务标题</label>
+            <input type="text" id="editTaskTitle" placeholder="请输入任务标题">
+        </div>
+        <div class="form-group">
+            <label for="editTaskInitiator" data-i18n="initiatorLabel">发起者</label>
+            <input type="text" id="editTaskInitiator" placeholder="请输入任务发起者/项目名称">
+        </div>
+        <div class="form-group">
+            <label for="editTaskStage" data-i18n="currentStageLabel">当前处理阶段</label>
+            <input type="text" id="editTaskStage" placeholder="如：收到反馈、排查问题、修复测试">
+        </div>
+        <div class="form-group" id="superPasswordGroup" style="display: none;">
+            <label for="editSuperPassword" data-i18n="superPasswordLabel">超级管理员密码</label>
+            <input type="password" id="editSuperPassword" data-i18n-placeholder="superPasswordPlaceholder" placeholder="修改已关闭任务需要超级密码">
+        </div>
+        <div class="form-group">
+            <label for="editTaskPassword" data-i18n="managePasswordLabel">验证管理密码</label>
+            <input type="password" id="editTaskPassword" data-i18n-placeholder="managePasswordPlaceholder" placeholder="请输入管理密码确认修改">
+        </div>
+        <div class="modal-footer">
+            <button class="btn-danger" onclick="closeEditTaskModal()" data-i18n="cancelBtn">取消</button>
+            <button class="btn-primary" onclick="saveEditTask()" data-i18n="confirmEditBtn">确认修改</button>
+        </div>
+    </div>
+</div>
+
+<!-- 完成阶段 + 关闭任务 -->
+<div class="modal" id="completeStageModal">
+    <div class="modal-content fade-in">
+        <div class="modal-header">
+            <h2 data-i18n="completeStageTitle">完成当前阶段</h2>
+            <div class="close-btn" onclick="closeCompleteStageModal()">×</div>
+        </div>
+        <input type="hidden" id="completeTaskId">
+        <div class="form-group">
+            <label for="newStage" data-i18n="newStageLabel">新阶段名称</label>
+            <input type="text" id="newStage" data-i18n-placeholder="newStagePlaceholder" placeholder="如：修复完成、等待发布">
+        </div>
+        <div class="form-group">
+            <label for="completeStageContent" data-i18n="stageRecordLabel">阶段完成记录</label>
+            <textarea id="completeStageContent" data-i18n-placeholder="stageRecordPlaceholder" placeholder="请输入该阶段的完成情况描述"></textarea>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" onclick="closeCurrentTask()" data-i18n="closeTaskBtn">关闭当前任务</button>
+            <button class="btn-danger" onclick="closeCompleteStageModal()" data-i18n="cancelBtn">取消</button>
+            <button class="btn-success" onclick="saveCompleteStage()" data-i18n="confirmCompleteBtn">确认完成</button>
+        </div>
+    </div>
+</div>
+
+<!-- 关闭任务确认 -->
+<div class="modal" id="closeTaskModal">
+    <div class="modal-content fade-in">
+        <div class="modal-header">
+            <h2 data-i18n="closeTaskConfirmTitle">确认关闭任务</h2>
+            <div class="close-btn" onclick="closeCloseTaskModal()">×</div>
+        </div>
+        <input type="hidden" id="closeTaskId">
+        <p style="margin-bottom: 1rem; color: #2d3748;" data-i18n="closeTaskWarning">确认要关闭此任务吗？关闭后任务会标记为已完成，自动排列到进行中任务下方。</p>
+        <div class="form-group">
+            <label for="closeTaskPassword" data-i18n="managePasswordLabel">验证管理密码</label>
+            <input type="password" id="closeTaskPassword" data-i18n-placeholder="managePasswordPlaceholder" placeholder="请输入管理密码确认关闭">
+        </div>
+        <div class="modal-footer">
+            <button class="btn-primary" onclick="closeCloseTaskModal()" data-i18n="cancelBtn">取消</button>
+            <button class="btn-success" onclick="confirmCloseTask()" data-i18n="confirmCloseBtn">确认关闭</button>
+        </div>
+    </div>
+</div>
+
+<!-- 删除任务 -->
+<div class="modal" id="deleteTaskModal">
+    <div class="modal-content fade-in">
+        <div class="modal-header">
+            <h2 data-i18n="deleteTaskTitle">确认删除任务</h2>
+            <div class="close-btn" onclick="closeDeleteTaskModal()">×</div>
+        </div>
+        <input type="hidden" id="deleteTaskId">
+        <input type="hidden" id="isDeleteClosedTask" value="false">
+        <p style="margin-bottom: 1rem; color: #ff3b30;" data-i18n="deleteTaskWarning">⚠️ 警告：此操作将永久删除该任务及所有处理记录，无法恢复！</p>
+        <div class="form-group" id="deleteSuperPasswordGroup" style="display: none;">
+            <label for="deleteSuperPassword" data-i18n="superPasswordLabel">超级管理员密码</label>
+            <input type="password" id="deleteSuperPassword" data-i18n-placeholder="superPasswordPlaceholder" placeholder="删除已关闭任务需要超级密码">
+        </div>
+        <div class="form-group">
+            <label for="deleteTaskPassword" data-i18n="managePasswordLabel">验证管理密码</label>
+            <input type="password" id="deleteTaskPassword" data-i18n-placeholder="managePasswordPlaceholder" placeholder="请输入管理密码确认删除">
+        </div>
+        <div class="modal-footer">
+            <button class="btn-primary" onclick="closeDeleteTaskModal()" data-i18n="cancelBtn">取消</button>
+            <button class="btn-danger" onclick="confirmDeleteTask()" data-i18n="confirmDeleteBtn">确认删除</button>
+        </div>
+    </div>
+</div>
+
+<!-- 编辑历史记录 -->
+<div class="modal" id="editHistoryModal">
+    <div class="modal-content fade-in">
+        <div class="modal-header">
+            <h2 data-i18n="editHistoryTitle">编辑处理记录</h2>
+            <div class="close-btn" onclick="closeEditHistoryModal()">×</div>
+        </div>
+        <input type="hidden" id="editHistoryTaskId">
+        <input type="hidden" id="editHistoryIndex">
+        <input type="hidden" id="isEditClosedTaskHistory" value="false">
+        <div class="form-group">
+            <label for="editHistoryTime" data-i18n="recordTimeLabel">记录时间</label>
+            <input type="text" id="editHistoryTime" readonly>
+        </div>
+        <div class="form-group">
+            <label for="editHistoryStage" data-i18n="historyStageLabel">历史阶段名称</label>
+            <input type="text" id="editHistoryStage" data-i18n-placeholder="historyStagePlaceholder" placeholder="如：收到反馈、排查问题、修复测试">
+        </div>
+        <div class="form-group">
+            <label for="editHistoryContent" data-i18n="historyContentLabel">记录内容</label>
+            <textarea id="editHistoryContent" data-i18n-placeholder="historyContentPlaceholder"></textarea>
+        </div>
+        <div class="form-group" id="historySuperPasswordGroup" style="display: none;">
+            <label for="editHistorySuperPassword" data-i18n="superPasswordLabel">超级管理员密码</label>
+            <input type="password" id="editHistorySuperPassword" data-i18n-placeholder="superPasswordPlaceholder" placeholder="修改已关闭任务记录需要超级密码">
+        </div>
+        <div class="form-group">
+            <label for="editHistoryPassword" data-i18n="managePasswordLabel">验证管理密码</label>
+            <input type="password" id="editHistoryPassword" data-i18n-placeholder="managePasswordPlaceholder" placeholder="请输入管理密码确认修改">
+        </div>
+        <div class="modal-footer">
+            <button class="btn-danger" onclick="deleteCurrentHistory()" data-i18n="deleteHistoryBtn">清除当前阶段记录</button>
+            <button class="btn-primary" onclick="saveEditHistory()" data-i18n="saveEditBtn">保存修改</button>
+        </div>
+    </div>
+</div>
+
+<!-- 超级管理员密码验证弹窗 (隐藏输入) -->
+<div class="modal" id="superAuthModal">
+    <div class="modal-content fade-in">
+        <div class="modal-header">
+            <h2 data-i18n="superAuthTitle">超级管理员验证</h2>
+            <div class="close-btn" onclick="closeSuperAuthModal()">×</div>
+        </div>
+        <div class="form-group">
+            <label for="superAuthPassword" data-i18n="superPasswordLabel">超级管理员密码</label>
+            <input type="password" id="superAuthPassword" data-i18n-placeholder="superPasswordPlaceholder" placeholder="请输入超级管理员密码">
+        </div>
+        <div class="modal-footer">
+            <button class="btn-primary" onclick="closeSuperAuthModal()" data-i18n="cancelBtn">取消</button>
+            <button class="btn-success" onclick="submitSuperAuth()" data-i18n="confirmBtn">确认</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ==================== 多语言配置 ====================
+const I18N = {
+    zh: {
+        loginTitle: '2026任务跟踪系统',
+        passwordLabel: '请输入访问密码',
+        passwordPlaceholder: '请输入密码',
+        loginButton: '登录',
+        loginErrorMsg: '密码错误，请重试！',
+        mainTitle: '2026任务列表',
+        addTaskButton: '添加新任务',
+        exportBtn: '导出数据',
+        importBtn: '导入数据',
+        currentStageLabel: '当前阶段',
+        startTimeLabel: '开启时间',
+        endTimeLabel: '结束时间',
+        estimatedLabel: '预计完成',
+        notRecorded: '未记录',
+        notSet: '未设置',
+        recordCountLabel: '处理记录数',
+        recordUnit: '条',
+        closedSuffix: '(已关闭)',
+        deleteTaskButton: '清除任务',
+        stageLabel: '阶段',
+        editButton: '编辑',
+        completeStageBtn: '完成当前阶段',
+        editTaskBtn: '编辑任务内容',
+        cancelBtn: '取消',
+        confirmAddBtn: '确认添加',
+        confirmEditBtn: '确认修改',
+        confirmCompleteBtn: '确认完成',
+        confirmCloseBtn: '确认关闭',
+        confirmDeleteBtn: '确认删除',
+        saveEditBtn: '保存修改',
+        deleteHistoryBtn: '清除当前阶段记录',
+        addTaskTitle: '添加新任务',
+        taskTitleLabel: '任务标题',
+        taskTitlePlaceholder: '请输入任务标题',
+        initiatorLabel: '发起者',
+        initiatorPlaceholder: '请输入任务发起者/项目名称',
+        stagePlaceholder: '如：收到反馈、排查问题、修复测试',
+        initialHistoryLabel: '初始处理记录',
+        initialHistoryPlaceholder: '请输入初始的处理记录内容',
+        managePasswordLabel: '验证密码',
+        managePasswordPlaceholder: '请输入管理密码',
+        editTaskTitle: '编辑任务内容',
+        superPasswordLabel: '超级管理员密码',
+        superPasswordPlaceholder: '修改已关闭任务需要超级密码',
+        completeStageTitle: '完成当前阶段',
+        newStageLabel: '新阶段名称',
+        newStagePlaceholder: '如：修复完成、等待发布',
+        stageRecordLabel: '阶段完成记录',
+        stageRecordPlaceholder: '请输入该阶段的完成情况描述',
+        closeTaskBtn: '关闭当前任务',
+        closeTaskConfirmTitle: '确认关闭任务',
+        closeTaskWarning: '确认要关闭此任务吗？关闭后任务会标记为已完成，自动排列到进行中任务下方。',
+        deleteTaskTitle: '确认删除任务',
+        deleteTaskWarning: '⚠️ 警告：此操作将永久删除该任务及所有处理记录，无法恢复！',
+        editHistoryTitle: '编辑处理记录',
+        recordTimeLabel: '记录时间',
+        historyStageLabel: '历史阶段名称',
+        historyStagePlaceholder: '如：收到反馈、排查问题、修复测试',
+        historyContentLabel: '记录内容',
+        historyContentPlaceholder: '请输入记录内容',
+        addSuccess: '添加成功',
+        editSuccess: '修改成功',
+        deleteSuccess: '任务已删除',
+        closeSuccess: '任务已关闭',
+        stageSaved: '阶段完成记录已保存',
+        historyDeleted: '记录已删除',
+        pwdError: '管理密码错误！',
+        superPwdError: '修改已关闭任务需要验证超级管理员密码！',
+        deleteSuperPwdError: '删除已关闭任务需要验证超级管理员密码！',
+        fillRequired: '请填写任务标题、处理阶段和初始记录！',
+        fillStageContent: '新阶段名称和完成记录不能为空！',
+        confirmDelete: '确定删除该任务吗？此操作不可恢复！',
+        confirmDeleteHistory: '确定删除该记录吗？',
+        taskClosed: '已关闭任务不可操作',
+        exportAuthFailed: '超级管理员密码错误！',
+        exportSuccess: '数据导出成功',
+        importAuthFailed: '超级管理员密码错误！',
+        importSuccess: '数据导入成功',
+        importInvalid: '无效的数据文件',
+        superAuthTitle: '超级管理员验证',
+        confirmBtn: '确认'
+    },
+    ja: {
+        loginTitle: '2026タスク追跡システム',
+        passwordLabel: 'アクセスパスワードを入力',
+        passwordPlaceholder: 'パスワードを入力',
+        loginButton: 'ログイン',
+        loginErrorMsg: 'パスワードが間違っています！',
+        mainTitle: '2026タスク一覧',
+        addTaskButton: '新規タスク追加',
+        exportBtn: 'データ出力',
+        importBtn: 'データ入力',
+        currentStageLabel: '現在の段階',
+        startTimeLabel: '開始時間',
+        endTimeLabel: '終了時間',
+        estimatedLabel: '予定完了',
+        notRecorded: '記録なし',
+        notSet: '未設定',
+        recordCountLabel: '処理記録数',
+        recordUnit: '件',
+        closedSuffix: '(完了済み)',
+        deleteTaskButton: 'タスク削除',
+        stageLabel: '段階',
+        editButton: '編集',
+        completeStageBtn: '現在の段階を完了',
+        editTaskBtn: 'タスク内容を編集',
+        cancelBtn: 'キャンセル',
+        confirmAddBtn: '追加確認',
+        confirmEditBtn: '変更確認',
+        confirmCompleteBtn: '完了確認',
+        confirmCloseBtn: '閉じる確認',
+        confirmDeleteBtn: '削除確認',
+        saveEditBtn: '保存',
+        deleteHistoryBtn: 'この記録を削除',
+        addTaskTitle: '新規タスク追加',
+        taskTitleLabel: 'タスクタイトル',
+        taskTitlePlaceholder: 'タスクタイトルを入力',
+        initiatorLabel: '発起者',
+        initiatorPlaceholder: '発起者/プロジェクト名を入力',
+        stagePlaceholder: '例：フィードバック受付、問題調査、修正テスト',
+        initialHistoryLabel: '初期処理記録',
+        initialHistoryPlaceholder: '初期処理記録を入力',
+        managePasswordLabel: '管理パスワード',
+        managePasswordPlaceholder: '管理パスワードを入力',
+        editTaskTitle: 'タスク内容編集',
+        superPasswordLabel: 'スーパー管理者パスワード',
+        superPasswordPlaceholder: '完了済みタスク変更にはスーパーPWが必要',
+        completeStageTitle: '現在の段階を完了',
+        newStageLabel: '新しい段階名',
+        newStagePlaceholder: '例：修正完了、リリース待ち',
+        stageRecordLabel: '段階完了記録',
+        stageRecordPlaceholder: '完了状況を入力',
+        closeTaskBtn: 'タスクを閉じる',
+        closeTaskConfirmTitle: 'タスク終了確認',
+        closeTaskWarning: 'このタスクを閉じますか？閉じると完了済みとして扱われ、進行中タスクの下に表示されます。',
+        deleteTaskTitle: 'タスク削除確認',
+        deleteTaskWarning: '⚠️ 警告：この操作はタスクと全記録を完全に削除し、復元できません！',
+        editHistoryTitle: '処理記録編集',
+        recordTimeLabel: '記録時間',
+        historyStageLabel: '履歴段階名',
+        historyStagePlaceholder: '例：フィードバック受付、問題調査',
+        historyContentLabel: '記録内容',
+        historyContentPlaceholder: '記録内容を入力',
+        addSuccess: '追加しました',
+        editSuccess: '変更しました',
+        deleteSuccess: 'タスクを削除しました',
+        closeSuccess: 'タスクを閉じました',
+        stageSaved: '段階完了記録を保存しました',
+        historyDeleted: '記録を削除しました',
+        pwdError: '管理パスワードが間違っています！',
+        superPwdError: '完了済みタスクの変更にはスーパー管理者パスワードが必要です！',
+        deleteSuperPwdError: '完了済みタスクの削除にはスーパー管理者パスワードが必要です！',
+        fillRequired: 'タスクタイトル、処理段階、初期記録を入力してください！',
+        fillStageContent: '新しい段階名と完了記録を入力してください！',
+        confirmDelete: 'このタスクを削除しますか？この操作は元に戻せません！',
+        confirmDeleteHistory: 'この記録を削除しますか？',
+        taskClosed: '完了済みタスクは操作できません',
+        exportAuthFailed: 'スーパー管理者パスワードが間違っています！',
+        exportSuccess: 'データ出力成功',
+        importAuthFailed: 'スーパー管理者パスワードが間違っています！',
+        importSuccess: 'データ入力成功',
+        importInvalid: '無効なデータファイル',
+        superAuthTitle: 'スーパー管理者検証',
+        confirmBtn: '確認'
+    }
+};
+
+let currentLanguage = localStorage.getItem('preferredLang') || 'zh';
+
+function t(key) {
+    return I18N[currentLanguage]?.[key] || I18N.zh[key] || key;
+}
+
+// 更新静态页面所有 data-i18n 和 data-i18n-placeholder
+function translateStaticPage() {
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (key) el.innerText = t(key);
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (key) el.placeholder = t(key);
+    });
+    document.querySelectorAll('.lang-opt').forEach(btn => {
+        const lang = btn.getAttribute('data-lang');
+        if (lang === currentLanguage) btn.classList.add('active');
+        else btn.classList.remove('active');
+    });
+}
+
+function switchLanguage(lang) {
+    if (lang === currentLanguage) return;
+    currentLanguage = lang;
+    localStorage.setItem('preferredLang', lang);
+    translateStaticPage();
+    renderProblemList();
+    ['detailModal','addTaskModal','editTaskModal','completeStageModal','deleteTaskModal','editHistoryModal','closeTaskModal','superAuthModal'].forEach(id => {
+        document.getElementById(id).style.display = 'none';
+    });
+}
+
+const CONFIG = {
+    LOGIN_PASSWORD: "123456",
+    MANAGE_PASSWORD: "654321",
+    SUPER_PASSWORD: "987654"
+};
+
+let PROBLEMS = JSON.parse(localStorage.getItem('problemTrackingData')) || [
+    {
+        id: 1,
+        title: "用户反馈APP登录失败",
+        initiator: "用户运营部",
+        currentStage: "等待生产环境发布",
+        isClosed: false,
+        startTime: "2026-03-15 09:00",
+        endTime: "",
+        history: [
+            { time: "2026-03-15 09:00", stage: "收到反馈", content: "收到用户反馈，APP登录时提示账号或密码错误" },
+            { time: "2026-03-15 10:00", stage: "排查问题", content: "技术人员排查，发现是数据库连接异常导致验证失败" },
+            { time: "2026-03-15 14:00", stage: "修复测试", content: "修复数据库连接问题，测试环境验证通过" },
+            { time: "2026-03-16 09:00", stage: "等待生产环境发布", content: "等待生产环境发布" }
+        ]
+    },
+    {
+        id: 2,
+        title: "订单支付后状态未更新",
+        initiator: "支付业务组",
+        currentStage: "修复签名验证逻辑，正在测试",
+        isClosed: false,
+        startTime: "2026-03-14 15:00",
+        endTime: "",
+        history: [
+            { time: "2026-03-14 15:00", stage: "收到反馈", content: "多个用户反馈支付成功后订单仍显示未支付" },
+            { time: "2026-03-14 16:00", stage: "排查问题", content: "排查支付回调接口，发现签名验证逻辑有问题" },
+            { time: "2026-03-15 11:00", stage: "修复测试", content: "修复签名验证逻辑，正在测试" }
+        ]
+    },
+    {
+        id: 3,
+        title: "移动端页面适配异常",
+        initiator: "UI设计组",
+        currentStage: "UI设计师开始调整适配样式",
+        isClosed: true,
+        startTime: "2026-03-16 08:00",
+        endTime: "2026-03-17 10:30",
+        history: [
+            { time: "2026-03-16 08:00", stage: "收到反馈", content: "用户反馈iPhone 15系列页面布局错乱" },
+            { time: "2026-03-16 09:30", stage: "UI设计调整", content: "UI设计师开始调整适配样式" },
+            { time: "2026-03-17 10:30", stage: "任务已关闭", content: "适配样式调整完成，测试通过" }
+        ]
+    }
+];
+
+PROBLEMS.forEach(p => {
+    if (!p.hasOwnProperty('isClosed')) p.isClosed = false;
+    if (!p.hasOwnProperty('initiator')) p.initiator = "未指定";
+    if (!p.hasOwnProperty('startTime')) p.startTime = p.history[0]?.time || new Date().toLocaleString();
+    if (!p.hasOwnProperty('endTime')) p.endTime = "";
+    p.history.forEach(h => { if (!h.stage) h.stage = p.currentStage || '未命名阶段'; });
+});
+
+function saveDataToLocalStorage() {
+    localStorage.setItem('problemTrackingData', JSON.stringify(PROBLEMS));
+}
+
+function timeStringToTimestamp(timeStr) {
+    if (!timeStr) return 0;
+    const formatted = timeStr.replace(/-/g, '/');
+    return new Date(formatted).getTime();
+}
+
+function checkPassword() {
+    const pwd = document.getElementById("password").value;
+    if (pwd === CONFIG.LOGIN_PASSWORD) {
+        document.getElementById("loginPage").style.display = "none";
+        document.getElementById("mainPage").style.display = "block";
+        translateStaticPage();
+        renderProblemList();
+    } else {
+        const err = document.getElementById("errorMsg");
+        err.style.display = "block";
+        setTimeout(()=>err.style.display="none", 2500);
+    }
+}
+
+function renderProblemList() {
+    const el = document.getElementById("problemList");
+    let activeTasks = PROBLEMS.filter(p => !p.isClosed);
+    let closedTasks = PROBLEMS.filter(p => p.isClosed);
+    
+    activeTasks = activeTasks.sort((a, b) => timeStringToTimestamp(b.startTime) - timeStringToTimestamp(a.startTime));
+    closedTasks = closedTasks.sort((a, b) => timeStringToTimestamp(a.startTime) - timeStringToTimestamp(b.startTime));
+    
+    let html = "";
+    activeTasks.forEach(p => { html += createTaskItemHtml(p); });
+    closedTasks.forEach(p => { html += createTaskItemHtml(p); });
+    el.innerHTML = html;
+}
+
+function createTaskItemHtml(p) {
+    const cls = p.isClosed ? "closed" : "";
+    const closedFlag = p.isClosed ? ' ' + t('closedSuffix') : '';
+    const startLabel = t('startTimeLabel');
+    const timeLabel = p.isClosed ? t('endTimeLabel') : t('estimatedLabel');
+    const startVal = p.startTime || t('notRecorded');
+    const endVal = p.endTime || t('notSet');
+    return `
+    <div class="problem-item ${cls} fade-in delay-2">
+        <div class="problem-header" onclick="openModal(${p.id})">
+            <div class="problem-title">${p.title} ${p.initiator ? `(${p.initiator})` : ''}${closedFlag}</div>
+            <div class="problem-actions">
+                <button class="btn-danger btn-sm" onclick="event.stopPropagation();openDeleteTaskModal(${p.id})">${t('deleteTaskButton')}</button>
+            </div>
+        </div>
+        <div class="stage-text">${t('currentStageLabel')}：${p.currentStage}</div>
+        <div class="time-text">
+            <span>${startLabel}：${startVal}</span>
+            <span>${timeLabel}：${endVal}</span>
+        </div>
+        <div class="progress-text">${t('recordCountLabel')}：${p.history.length} ${t('recordUnit')}</div>
+    </div>`;
+}
+
+let currentProblemId = null;
+
+function openModal(pid) {
+    currentProblemId = pid;
+    const p = PROBLEMS.find(x=>x.id===pid);
+    document.getElementById("modalTitle").textContent = p.title + (p.isClosed ? t('closedSuffix') : '') + (p.initiator ? ` - ${p.initiator}` : '');
+    let h = "";
+    p.history.forEach((it,i)=>{
+        const cc = i < p.history.length-1 ? "completed" : "";
+        h+=`
+        <div class="history-item ${cc}">
+            <div class="history-header">
+                <div class="history-time">${it.time}</div>
+                <div class="history-actions">
+                    <button class="btn-primary btn-sm" onclick="openEditHistoryModal(${pid},${i})">${t('editButton')}</button>
+                </div>
+            </div>
+            <div class="history-stage">${t('stageLabel')}：${it.stage}</div>
+            <div class="history-content">${it.content}</div>
+        </div>`;
+    });
+    document.getElementById("modalContent").innerHTML = h;
+    document.getElementById("detailModal").style.display = "flex";
+}
+
+function closeModal() { 
+    document.getElementById("detailModal").style.display="none"; 
+    currentProblemId=null; 
+}
+
+function openAddTaskModal(){
+    document.getElementById("addTaskModal").style.display="flex";
+    document.getElementById("newTaskTitle").value="";
+    document.getElementById("newTaskInitiator").value="";
+    document.getElementById("newTaskStage").value="";
+    document.getElementById("newTaskHistory").value="";
+    document.getElementById("addTaskPassword").value="";
+}
+
+function closeAddTaskModal(){
+    document.getElementById("addTaskModal").style.display="none";
+}
+
+function addNewTask(){
+    const ttl=document.getElementById("newTaskTitle").value.trim();
+    const initiator=document.getElementById("newTaskInitiator").value.trim();
+    const stg=document.getElementById("newTaskStage").value.trim();
+    const cont=document.getElementById("newTaskHistory").value.trim();
+    const pwd=document.getElementById("addTaskPassword").value;
+    
+    if(!ttl||!stg||!cont){
+        alert(t('fillRequired'));
+        return;
+    }
+    
+    if(pwd!==CONFIG.MANAGE_PASSWORD){
+        alert(t('pwdError'));
+        return;
+    }
+    
+    const now=new Date();
+    const ts=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,0)}-${String(now.getDate()).padStart(2,0)} ${String(now.getHours()).padStart(2,0)}:${String(now.getMinutes()).padStart(2,0)}`;
+    const newid=PROBLEMS.length?Math.max(...PROBLEMS.map(x=>x.id))+1:1;
+    
+    PROBLEMS.push({
+        id:newid,
+        title:ttl,
+        initiator: initiator || "未指定",
+        currentStage:stg,
+        isClosed:false,
+        startTime: ts,
+        endTime: "",
+        history:[{time:ts,stage:stg,content:cont}]
+    });
+    
+    saveDataToLocalStorage();
+    renderProblemList();
+    closeAddTaskModal();
+    alert(t('addSuccess'));
+}
+
+function openEditTaskModal(){
+    if(!currentProblemId)return;
+    const p=PROBLEMS.find(x=>x.id===currentProblemId);
+    
+    document.getElementById("editTaskId").value=currentProblemId;
+    document.getElementById("editTaskTitle").value=p.title;
+    document.getElementById("editTaskInitiator").value=p.initiator || "";
+    document.getElementById("editTaskStage").value=p.currentStage;
+    document.getElementById("editTaskPassword").value="";
+    document.getElementById("editSuperPassword").value="";
+    
+    if(p.isClosed){
+        document.getElementById("isEditClosedTask").value = "true";
+        document.getElementById("superPasswordGroup").style.display = "block";
+    } else {
+        document.getElementById("isEditClosedTask").value = "false";
+        document.getElementById("superPasswordGroup").style.display = "none";
+    }
+    
+    document.getElementById("editTaskModal").style.display="flex";
+    closeModal();
+}
+
+function closeEditTaskModal(){
+    document.getElementById("editTaskModal").style.display="none";
+}
+
+function saveEditTask(){
+    const id=+document.getElementById("editTaskId").value;
+    const ttl=document.getElementById("editTaskTitle").value.trim();
+    const initiator=document.getElementById("editTaskInitiator").value.trim();
+    const stg=document.getElementById("editTaskStage").value.trim();
+    const managePwd=document.getElementById("editTaskPassword").value;
+    const isClosedTask = document.getElementById("isEditClosedTask").value === "true";
+    const superPwd=document.getElementById("editSuperPassword").value;
+    
+    if(!ttl||!stg){
+        alert(t('fillRequired'));
+        return;
+    }
+    
+    if(managePwd!==CONFIG.MANAGE_PASSWORD){
+        alert(t('pwdError'));
+        return;
+    }
+    
+    if(isClosedTask && superPwd!==CONFIG.SUPER_PASSWORD){
+        alert(t('superPwdError'));
+        return;
+    }
+    
+    const i=PROBLEMS.findIndex(x=>x.id===id);
+    if(i===-1)return;
+    
+    PROBLEMS[i].title=ttl;
+    PROBLEMS[i].initiator=initiator || "未指定";
+    PROBLEMS[i].currentStage=stg;
+    
+    saveDataToLocalStorage();
+    renderProblemList();
+    closeEditTaskModal();
+    alert(t('editSuccess'));
+}
+
+function completeCurrentStage(){
+    if(!currentProblemId)return;
+    const p=PROBLEMS.find(x=>x.id===currentProblemId);
+    
+    if(p.isClosed){
+        alert(t('taskClosed'));
+        return;
+    }
+    
+    document.getElementById("completeTaskId").value=currentProblemId;
+    document.getElementById("newStage").value="";
+    document.getElementById("completeStageContent").value="";
+    document.getElementById("completeStageModal").style.display="flex";
+    closeModal();
+}
+
+function closeCompleteStageModal(){
+    document.getElementById("completeStageModal").style.display="none";
+}
+
+function saveCompleteStage(){
+    const id=+document.getElementById("completeTaskId").value;
+    const s=document.getElementById("newStage").value.trim();
+    const c=document.getElementById("completeStageContent").value.trim();
+    
+    if(!s||!c){
+        alert(t('fillStageContent'));
+        return;
+    }
+    
+    const now=new Date();
+    const ts=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,0)}-${String(now.getDate()).padStart(2,0)} ${String(now.getHours()).padStart(2,0)}:${String(now.getMinutes()).padStart(2,0)}`;
+    const i=PROBLEMS.findIndex(x=>x.id===id);
+    
+    if(i===-1)return;
+    if(PROBLEMS[i].isClosed){
+        alert(t('taskClosed'));
+        return;
+    }
+    
+    PROBLEMS[i].currentStage=s;
+    PROBLEMS[i].history.push({time:ts,stage:s,content:c});
+    
+    saveDataToLocalStorage();
+    renderProblemList();
+    closeCompleteStageModal();
+    alert(t('stageSaved'));
+}
+
+function closeCurrentTask(){
+    const id=+document.getElementById("completeTaskId").value;
+    document.getElementById("closeTaskId").value=id;
+    document.getElementById("closeTaskPassword").value="";
+    document.getElementById("closeTaskModal").style.display="flex";
+    closeCompleteStageModal();
+}
+
+function closeCloseTaskModal(){
+    document.getElementById("closeTaskModal").style.display="none";
+}
+
+function confirmCloseTask(){
+    const id=+document.getElementById("closeTaskId").value;
+    const p=document.getElementById("closeTaskPassword").value;
+    
+    if(p!==CONFIG.MANAGE_PASSWORD){
+        alert(t('pwdError'));
+        return;
+    }
+    
+    const i=PROBLEMS.findIndex(x=>x.id===id);
+    if(i===-1)return;
+    
+    const now=new Date();
+    const endTime=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,0)}-${String(now.getDate()).padStart(2,0)} ${String(now.getHours()).padStart(2,0)}:${String(now.getMinutes()).padStart(2,0)}`;
+    
+    PROBLEMS[i].isClosed=true;
+    PROBLEMS[i].currentStage="任务已关闭";
+    PROBLEMS[i].endTime=endTime;
+    PROBLEMS[i].history.push({
+        time: endTime,
+        stage: "任务已关闭",
+        content: "任务已完成并关闭"
+    });
+    
+    saveDataToLocalStorage();
+    renderProblemList();
+    closeCloseTaskModal();
+    alert(t('closeSuccess'));
+}
+
+function openDeleteTaskModal(id){
+    const p=PROBLEMS.find(x=>x.id===id);
+    document.getElementById("deleteTaskId").value=id;
+    document.getElementById("deleteTaskPassword").value="";
+    document.getElementById("deleteSuperPassword").value="";
+    
+    if(p.isClosed){
+        document.getElementById("isDeleteClosedTask").value = "true";
+        document.getElementById("deleteSuperPasswordGroup").style.display = "block";
+    } else {
+        document.getElementById("isDeleteClosedTask").value = "false";
+        document.getElementById("deleteSuperPasswordGroup").style.display = "none";
+    }
+    
+    document.getElementById("deleteTaskModal").style.display="flex";
+}
+
+function closeDeleteTaskModal(){
+    document.getElementById("deleteTaskModal").style.display="none";
+}
+
+function confirmDeleteTask(){
+    const id=+document.getElementById("deleteTaskId").value;
+    const managePwd=document.getElementById("deleteTaskPassword").value;
+    const isClosedTask = document.getElementById("isDeleteClosedTask").value === "true";
+    const superPwd=document.getElementById("deleteSuperPassword").value;
+    
+    if(managePwd!==CONFIG.MANAGE_PASSWORD){
+        alert(t('pwdError'));
+        return;
+    }
+    
+    if(isClosedTask && superPwd!==CONFIG.SUPER_PASSWORD){
+        alert(t('deleteSuperPwdError'));
+        return;
+    }
+    
+    if(!confirm(t('confirmDelete')))return;
+    
+    PROBLEMS=PROBLEMS.filter(x=>x.id!==id);
+    saveDataToLocalStorage();
+    renderProblemList();
+    closeDeleteTaskModal();
+    alert(t('deleteSuccess'));
+}
+
+function openEditHistoryModal(tid,idx){
+    const p=PROBLEMS.find(x=>x.id===tid);
+    const h=p.history[idx];
+    document.getElementById("editHistoryTaskId").value=tid;
+    document.getElementById("editHistoryIndex").value=idx;
+    document.getElementById("editHistoryTime").value=h.time;
+    document.getElementById("editHistoryStage").value=h.stage;
+    document.getElementById("editHistoryContent").value=h.content;
+    document.getElementById("editHistoryPassword").value="";
+    document.getElementById("editHistorySuperPassword").value="";
+    
+    if(p.isClosed){
+        document.getElementById("isEditClosedTaskHistory").value = "true";
+        document.getElementById("historySuperPasswordGroup").style.display = "block";
+    } else {
+        document.getElementById("isEditClosedTaskHistory").value = "false";
+        document.getElementById("historySuperPasswordGroup").style.display = "none";
+    }
+    
+    document.getElementById("editHistoryModal").style.display="flex";
+    closeModal();
+}
+
+function closeEditHistoryModal(){
+    document.getElementById("editHistoryModal").style.display="none";
+}
+
+function saveEditHistory(){
+    const tid=+document.getElementById("editHistoryTaskId").value;
+    const idx=+document.getElementById("editHistoryIndex").value;
+    const s=document.getElementById("editHistoryStage").value.trim();
+    const c=document.getElementById("editHistoryContent").value.trim();
+    const managePwd=document.getElementById("editHistoryPassword").value;
+    const isClosedTask = document.getElementById("isEditClosedTaskHistory").value === "true";
+    const superPwd=document.getElementById("editHistorySuperPassword").value;
+    
+    if(!s||!c){
+        alert(t('fillStageContent'));
+        return;
+    }
+    
+    if(managePwd!==CONFIG.MANAGE_PASSWORD){
+        alert(t('pwdError'));
+        return;
+    }
+    
+    if(isClosedTask && superPwd!==CONFIG.SUPER_PASSWORD){
+        alert(t('superPwdError'));
+        return;
+    }
+    
+    const i=PROBLEMS.findIndex(x=>x.id===tid);
+    if(i===-1)return;
+    
+    PROBLEMS[i].history[idx].stage=s;
+    PROBLEMS[i].history[idx].content=c;
+    
+    saveDataToLocalStorage();
+    closeEditHistoryModal();
+    openModal(tid);
+    alert(t('editSuccess'));
+}
+
+function deleteCurrentHistory(){
+    const tid=+document.getElementById("editHistoryTaskId").value;
+    const idx=+document.getElementById("editHistoryIndex").value;
+    const managePwd=document.getElementById("editHistoryPassword").value;
+    const isClosedTask = document.getElementById("isEditClosedTaskHistory").value === "true";
+    const superPwd=document.getElementById("editHistorySuperPassword").value;
+    
+    if(managePwd!==CONFIG.MANAGE_PASSWORD){
+        alert(t('pwdError'));
+        return;
+    }
+    
+    if(isClosedTask && superPwd!==CONFIG.SUPER_PASSWORD){
+        alert(t('superPwdError'));
+        return;
+    }
+    
+    if(!confirm(t('confirmDeleteHistory')))return;
+    
+    const i=PROBLEMS.findIndex(x=>x.id===tid);
+    if(i===-1)return;
+    
+    PROBLEMS[i].history.splice(idx,1);
+    saveDataToLocalStorage();
+    closeEditHistoryModal();
+    renderProblemList();
+    alert(t('historyDeleted'));
+}
+
+// ==================== 超级密码弹窗逻辑 ====================
+let currentSuperAction = null; // 'export' 或 'import'
+
+function openSuperPasswordModal(action) {
+    currentSuperAction = action;
+    document.getElementById('superAuthPassword').value = '';
+    document.getElementById('superAuthModal').style.display = 'flex';
+}
+
+function closeSuperAuthModal() {
+    document.getElementById('superAuthModal').style.display = 'none';
+    currentSuperAction = null;
+}
+
+function submitSuperAuth() {
+    const pwd = document.getElementById('superAuthPassword').value;
+    if (pwd !== CONFIG.SUPER_PASSWORD) {
+        alert(t('superPwdError'));
+        return;
+    }
+    if (currentSuperAction === 'export') {
+        performExport();
+    } else if (currentSuperAction === 'import') {
+        performImport();
+    }
+    closeSuperAuthModal();
+}
+
+// ==================== 改进的导出：支持目录选择 (File System Access API) ====================
+async function performExport() {
+    const dataStr = JSON.stringify(PROBLEMS, null, 2);
+    const blob = new Blob([dataStr], { type: 'application/json' });
+    
+    // 尝试使用现代 File System Access API 让用户选择保存位置
+    if ('showSaveFilePicker' in window) {
+        try {
+            const fileHandle = await window.showSaveFilePicker({
+                suggestedName: 'problemTrackingData.json',
+                types: [{
+                    description: 'JSON Files',
+                    accept: { 'application/json': ['.json'] }
+                }]
+            });
+            const writable = await fileHandle.createWritable();
+            await writable.write(blob);
+            await writable.close();
+            alert(t('exportSuccess'));
+            return;
+        } catch (err) {
+            // 用户取消选择或发生其他错误，静默回退到传统方式
+            if (err.name !== 'AbortError') {
+                console.warn('FileSystem API error, fallback to traditional download', err);
+            }
+        }
+    }
+    
+    // 回退方式：创建a标签下载（仍会触发浏览器保存对话框）
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'problemTrackingData.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    alert(t('exportSuccess'));
+}
+
+// 导入：触发文件选择
+function performImport() {
+    document.getElementById('fileImport').click();
+}
+
+// 包装的导出/导入函数（先验证超级密码）
+function exportDataWithAuth() {
+    openSuperPasswordModal('export');
+}
+
+function importDataWithAuth() {
+    openSuperPasswordModal('import');
+}
+
+// 文件选择处理
+function handleFileSelect(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        try {
+            const imported = JSON.parse(e.target.result);
+            if (Array.isArray(imported)) {
+                PROBLEMS = imported;
+                PROBLEMS.forEach(p => {
+                    if (!p.hasOwnProperty('isClosed')) p.isClosed = false;
+                    if (!p.hasOwnProperty('initiator')) p.initiator = "未指定";
+                    if (!p.hasOwnProperty('startTime')) p.startTime = p.history[0]?.time || new Date().toLocaleString();
+                    if (!p.hasOwnProperty('endTime')) p.endTime = "";
+                    p.history.forEach(h => { if (!h.stage) h.stage = p.currentStage || '未命名阶段'; });
+                });
+                saveDataToLocalStorage();
+                renderProblemList();
+                alert(t('importSuccess'));
+            } else {
+                alert(t('importInvalid'));
+            }
+        } catch (ex) {
+            alert(t('importInvalid') + ': ' + ex.message);
+        } finally {
+            event.target.value = '';
+        }
+    };
+    reader.readAsText(file);
+}
+
+document.getElementById("password").addEventListener("keypress",e=>{
+    if(e.key==="Enter")checkPassword();
+});
+
+window.onclick=e=>{
+    const mods=['detailModal','addTaskModal','editTaskModal','completeStageModal','deleteTaskModal','editHistoryModal','closeTaskModal','superAuthModal'];
+    mods.forEach(m=>{
+        if(e.target===document.getElementById(m)){
+            if(m==='detailModal')closeModal();
+            else if(m==='addTaskModal')closeAddTaskModal();
+            else if(m==='editTaskModal')closeEditTaskModal();
+            else if(m==='completeStageModal')closeCompleteStageModal();
+            else if(m==='deleteTaskModal')closeDeleteTaskModal();
+            else if(m==='editHistoryModal')closeEditHistoryModal();
+            else if(m==='closeTaskModal')closeCloseTaskModal();
+            else if(m==='superAuthModal')closeSuperAuthModal();
+        }
+    });
+};
+
+// 初始化
+translateStaticPage();
+renderProblemList();
+</script>
+</body>
+</html>
